@@ -1,0 +1,9 @@
+# secretos y datos: nunca al repositorio
+.env
+volumes/db/data/
+volumes/storage/*
+!volumes/storage/.gitkeep
+volumes/snippets/*
+!volumes/snippets/.gitkeep
+db-dump.sql.gz*
+node_modules/
