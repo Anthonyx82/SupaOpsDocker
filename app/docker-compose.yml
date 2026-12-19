@@ -1,0 +1,25 @@
+# Front React «Tareas 82» (stack de Portainer «tareas»). Usa las MISMAS variables que el backend (el .env de la raíz):
+#   APP_DOMAIN, SUPABASE_PUBLIC_URL y ANON_KEY (la clave anon es pública: va en el navegador; la service_role NO).
+services:
+  tareas-app:
+    build: .
+    pull_policy: build
+    image: tareas82:local
+    container_name: tareas-app          # el nombre importa: supabase-auth lee las plantillas de correo en http://tareas-app/email/
+    restart: unless-stopped
+    environment:
+      SUPABASE_URL: ${SUPABASE_PUBLIC_URL:?Falta la URL de Supabase}
+      SUPABASE_ANON_KEY: ${ANON_KEY:?Falta la clave anon}
+    networks:
+      - web
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=web"
+      - "traefik.http.routers.tareas.rule=Host(`${APP_DOMAIN:-tareas.web82.es}`)"
+      - "traefik.http.routers.tareas.entrypoints=websecure"
+      - "traefik.http.routers.tareas.tls.certresolver=myresolver"
+      - "traefik.http.services.tareas.loadbalancer.server.port=80"
+
+networks:
+  web:
+    external: true

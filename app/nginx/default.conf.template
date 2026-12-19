@@ -1,0 +1,30 @@
+# Se genera al arrancar el contenedor (envsubst): ${SUPABASE_HOST} sale de SUPABASE_URL.
+server {
+    listen 80;
+    server_name _;
+    root /usr/share/nginx/html;
+    index index.html;
+    server_tokens off;
+
+    # Cabeceras de seguridad. Traefik añade además HSTS y demás (cadena «secure-chain»).
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+    add_header Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()" always;
+    add_header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://${SUPABASE_HOST}; connect-src 'self' https://${SUPABASE_HOST} wss://${SUPABASE_HOST}; font-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'" always;
+
+    gzip on;
+    gzip_types text/css application/javascript application/json image/svg+xml;
+    gzip_min_length 1024;
+
+    # configuración en tiempo de ejecución y entrada de la SPA: nunca en caché
+    location = /config.js   { expires -1; }
+    location = /index.html  { expires -1; }
+    # ficheros con hash en el nombre: caché de un año
+    location /assets/       { expires 1y; try_files $uri =404; }
+    # plantillas de correo en español: las lee supabase-auth por la red interna (http://tareas-app/email/...)
+    location /email/        { expires -1; try_files $uri =404; }
+    location = /healthz     { access_log off; default_type text/plain; return 200 "ok\n"; }
+
+    # SPA: cualquier ruta (/perfil, /reset…) devuelve index.html y React Router decide
+    location / { try_files $uri $uri/ /index.html; }
+}

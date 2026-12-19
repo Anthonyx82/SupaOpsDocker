@@ -1,0 +1,5 @@
+# Se «sourcea» antes de generar la configuración de nginx (el entrypoint oficial lo hace con los *.envsh ejecutables).
+: "${SUPABASE_URL:?falta SUPABASE_URL (por ejemplo https://supabase.tudominio.com)}"
+: "${SUPABASE_ANON_KEY:?falta SUPABASE_ANON_KEY}"
+SUPABASE_HOST=$(printf '%s' "$SUPABASE_URL" | sed -E 's#^[a-zA-Z]+://([^/:]+).*#\1#')
+export SUPABASE_HOST
