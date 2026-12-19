@@ -7,6 +7,7 @@ const MODOS = {
   crear: { titulo: 'Crear cuenta', boton: 'Crear cuenta' },
   enlace: { titulo: 'Enlace mágico', boton: 'Enviarme el enlace' },
   olvido: { titulo: 'Recuperar contraseña', boton: 'Enviar instrucciones' },
+  confirmar: { titulo: 'Reenviar confirmación', boton: 'Enviar un nuevo enlace' },
 }
 
 export default function Login() {
@@ -36,6 +37,10 @@ export default function Login() {
         const { error } = await supabase.auth.signInWithOtp({ email, options: { emailRedirectTo: origen } })
         if (error) throw error
         setAviso({ tipo: 'ok', texto: `Listo: revisa ${email}. El enlace te dejará dentro sin contraseña (y crea la cuenta si no existía).` })
+      } else if (modo === 'confirmar') {
+        const { error } = await supabase.auth.resend({ type: 'signup', email, options: { emailRedirectTo: origen } })
+        if (error) throw error
+        setAviso({ tipo: 'ok', texto: 'Si tu cuenta está pendiente de confirmar, recibirás un nuevo enlace. Utiliza el más reciente.' })
       } else {
         const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: origen + '/reset' })
         if (error) throw error
@@ -84,7 +89,8 @@ export default function Login() {
 
         <p className="enlaces">
           {modo === 'entrar' && <button className="enlace" onClick={() => cambiar('olvido')}>He olvidado mi contraseña</button>}
-          {modo === 'olvido' && <button className="enlace" onClick={() => cambiar('entrar')}>← Volver a entrar</button>}
+          {(modo === 'entrar' || modo === 'crear') && <button className="enlace" onClick={() => cambiar('confirmar')}>Reenviar confirmación</button>}
+          {(modo === 'olvido' || modo === 'confirmar') && <button className="enlace" onClick={() => cambiar('entrar')}>← Volver a entrar</button>}
         </p>
       </div>
     </main>

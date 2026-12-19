@@ -47,7 +47,7 @@ textarea { resize: vertical; }
 .lema { margin: 0; color: var(--apagado); font-size: .9rem; } .subtitulo { margin: 0; }
 .pestanas { display: grid; grid-template-columns: repeat(3, 1fr); background: var(--fondo); border-radius: 10px; padding: 3px; gap: 3px; }
 .pestanas button { border: 0; background: transparent; font: inherit; font-size: .85rem; padding: .45rem .3rem; border-radius: 8px; cursor: pointer; color: var(--apagado); } .pestanas .activa { background: var(--tarjeta); color: var(--texto); font-weight: 600; box-shadow: var(--sombra); }
-.enlaces { margin: 0; text-align: center; font-size: .88rem; }
+.enlaces { margin: 0; display: grid; gap: .5rem; text-align: center; font-size: .88rem; }
 .enlaces:empty { display: none; }
 .portada { display: grid; grid-template-columns: minmax(0, 430px) minmax(0, 420px); gap: clamp(2rem, 8vw, 8rem); background: radial-gradient(ellipse at 12% 10%, #343081, transparent 60%), #10152d; }
 .presentacion { color: #fff; }

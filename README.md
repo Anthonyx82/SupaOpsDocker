@@ -88,6 +88,13 @@ Si no llega el correo, comprueba primero `supabase-auth`, la disponibilidad de
 las plantillas y el registro de entrega SMTP. Una respuesta HTTP satisfactoria
 al registrarse no confirma que el mensaje llegara a la bandeja de entrada.
 
+En la demo, Auth envía por `in-v3.mailjet.com:587` con STARTTLS y un remitente
+de dominio verificado (SPF y DKIM). Las credenciales SMTP se configuran solo
+en el stack `supabase`. El MX de recepción sigue siendo independiente.
+Los enlaces de un solo uso llevan [`rel="notrack"`](https://documentation.mailjet.com/hc/en-us/articles/360042751854-How-to-exclude-a-link-from-being-tracked-when-click-tracking-is-enabled)
+para evitar que Mailjet los reescriba. Ante un rebote permanente, corrige el
+envío y pulsa **Reenviar confirmación** sin crear una segunda cuenta.
+
 ## Desarrollo del frontend
 
 En `app/`, copia `.env.example` a `.env.local`, configura una instancia de
