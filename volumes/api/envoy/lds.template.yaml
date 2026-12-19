@@ -774,12 +774,52 @@ resources:
                     '@type': >-
                       type.googleapis.com/envoy.extensions.filters.http.cors.v3.Cors
 
+                # Challenge browser navigations at the root scope. A challenge under
+                # /project/ makes the browser retry each sibling asset without credentials.
+                - name: envoy.filters.http.lua
+                  typed_config:
+                    '@type': >-
+                      type.googleapis.com/envoy.extensions.filters.http.lua.v3.Lua
+                    inline_code: |
+                      function envoy_on_request(handle)
+                        local headers = handle:headers()
+                        local path = headers:get(":path")
+                        if headers:get(":method") == "GET" and headers:get("authorization") == nil
+                            and headers:get("sec-fetch-mode") == "navigate"
+                            and path:match("^/project/") then
+                          handle:respond({
+                            [":status"] = "302",
+                            ["location"] = "/studio-login?next=" .. path,
+                            ["cache-control"] = "no-store"
+                          }, "")
+                        end
+                      end
+
                 - name: envoy.filters.http.basic_auth
                   typed_config:
                     '@type': >-
                       type.googleapis.com/envoy.extensions.filters.http.basic_auth.v3.BasicAuth
                     users:
                       inline_string: '${DASHBOARD_BASIC_AUTH}'
+
+                # Only return to a local Studio path after Basic Auth succeeded.
+                - name: envoy.filters.http.lua
+                  typed_config:
+                    '@type': >-
+                      type.googleapis.com/envoy.extensions.filters.http.lua.v3.Lua
+                    inline_code: |
+                      function envoy_on_request(handle)
+                        local headers = handle:headers()
+                        local path = headers:get(":path")
+                        if headers:get(":method") == "GET"
+                            and (path == "/studio-login" or path:match("^/studio%-login%?")) then
+                          handle:respond({
+                            [":status"] = "302",
+                            ["location"] = path:match("^/studio%-login%?next=(/project/.*)$") or "/",
+                            ["cache-control"] = "no-store"
+                          }, "")
+                        end
+                      end
 
                 # Copies ?apikey=... from the URL into the apikey header when clients omit the header.
                 - name: envoy.filters.http.lua

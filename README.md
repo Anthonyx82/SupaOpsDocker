@@ -95,6 +95,21 @@ Los enlaces de un solo uso llevan [`rel="notrack"`](https://documentation.mailje
 para evitar que Mailjet los reescriba. Ante un rebote permanente, corrige el
 envío y pulsa **Reenviar confirmación** sin crear una segunda cuenta.
 
+## Studio y bloqueos 429
+
+Studio está en `https://supabase.dominio/project/default`, protegido por el HTTP
+Basic de Envoy (`DASHBOARD_USERNAME` y `DASHBOARD_PASSWORD`). Si el desafío
+llega en una ruta profunda, como `/project/default/editor`, el navegador vuelve
+a pedir sin credenciales cada recurso hermano y cada uno recibe un 401 legítimo.
+Un Fail2ban delante del proxy que cuente los 401 acaba bloqueando la IP del
+administrador y todas sus webs responden 429.
+
+Por eso Envoy redirige las navegaciones sin credenciales bajo `/project/` a
+`/studio-login?next=…`: el desafío se resuelve una vez en la raíz y, tras
+autenticarse, solo vuelve a rutas locales `/project/…`. En el editor se pasa de
+24 desafíos a uno. Si aparecen 429 tras abrir Studio, revisa el registro del
+proxy antes de subir límites globales.
+
 ## Desarrollo del frontend
 
 En `app/`, copia `.env.example` a `.env.local`, configura una instancia de
